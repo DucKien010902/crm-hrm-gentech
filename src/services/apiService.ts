@@ -1,4 +1,5 @@
-import { apiGet, apiPost, apiPut, apiDelete } from '@/utils/api';
+import { apiGet, apiPost, apiPut, apiDelete, apiCall, getStoredToken } from '@/utils/api';
+import { getApiBaseUrl } from '@/config/env';
 import { 
   User, 
   UsersResponse, 
@@ -6,7 +7,9 @@ import {
   ProjectsResponse, 
   PropertyUnit, 
   PropertyUnitsResponse, 
-  AllPropertyUnitsResponse 
+  AllPropertyUnitsResponse,
+  Tag,
+  TagsResponse
 } from '@/types';
 
 // Users API
@@ -103,6 +106,37 @@ export const projectsApi = {
     if (!response.ok) {
       throw new Error(`Failed to delete project: ${response.status}`);
     }
+  },
+
+  // Export projects with search conditions
+  exportProjects: async (searchTerm = '', statusFilter = 'all'): Promise<Blob> => {
+    const params = new URLSearchParams();
+    if (searchTerm.trim()) {
+      params.append('search', searchTerm.trim());
+    }
+    if (statusFilter !== 'all') {
+      params.append('status', statusFilter);
+    }
+    
+    const response = await fetch(`${process.env.API_BASE_URL}/real-estate-projects/export?${params.toString()}`, {
+      method: 'GET',
+      headers: {
+        'Accept': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'Authorization': `Bearer ${localStorage.getItem('crm_token')}`,
+      },
+    });
+    
+    if (!response.ok) {
+      throw new Error(`Failed to export projects: ${response.status}`);
+    }
+    
+    // Kiểm tra content-type để đảm bảo đúng định dạng Excel
+    const contentType = response.headers.get('content-type');
+    if (!contentType || !contentType.includes('spreadsheetml')) {
+      throw new Error('Server không trả về file Excel hợp lệ');
+    }
+    
+    return response.blob();
   }
 };
 
@@ -150,6 +184,40 @@ export const propertyUnitsApi = {
     if (!response.ok) {
       throw new Error(`Failed to delete property unit: ${response.status}`);
     }
+  },
+
+  // Export property units with search conditions
+  exportPropertyUnits: async (searchTerm = '', statusFilter = 'all', projectFilter = 'all'): Promise<Blob> => {
+    const params = new URLSearchParams();
+    if (searchTerm.trim()) {
+      params.append('search', searchTerm.trim());
+    }
+    if (statusFilter !== 'all') {
+      params.append('status', statusFilter);
+    }
+    if (projectFilter !== 'all') {
+      params.append('project', projectFilter);
+    }
+    
+    const response = await fetch(`${process.env.API_BASE_URL}/property-units/export?${params.toString()}`, {
+      method: 'GET',
+      headers: {
+        'Accept': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'Authorization': `Bearer ${localStorage.getItem('crm_token')}`,
+      },
+    });
+    
+    if (!response.ok) {
+      throw new Error(`Failed to export property units: ${response.status}`);
+    }
+    
+    // Kiểm tra content-type để đảm bảo đúng định dạng Excel
+    const contentType = response.headers.get('content-type');
+    if (!contentType || !contentType.includes('spreadsheetml')) {
+      throw new Error('Server không trả về file Excel hợp lệ');
+    }
+    
+    return response.blob();
   }
 };
 
@@ -257,5 +325,106 @@ export const statisticsApi = {
       throw new Error(`Failed to fetch users by month: ${response.status}`);
     }
     return response.json();
+  }
+};
+
+// Tags API
+export const tagsApi = {
+  // Get tags with pagination and search
+  getTags: async (page = 1, search = ''): Promise<TagsResponse> => {
+    const params = new URLSearchParams();
+    params.append('page', page.toString());
+    if (search.trim()) {
+      params.append('search', search.trim());
+    }
+    
+    const response = await apiGet(`/tags?${params.toString()}`);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch tags: ${response.status}`);
+    }
+    return response.json();
+  },
+
+  // Get all tags (without pagination)
+  getAllTags: async (): Promise<{ success: boolean; data: Tag[] }> => {
+    const response = await apiGet('/tags');
+    if (!response.ok) {
+      throw new Error(`Failed to fetch all tags: ${response.status}`);
+    }
+    return response.json();
+  },
+
+  // Create new tag
+  createTag: async (tagData: Partial<Tag>): Promise<Tag> => {
+    const response = await apiPost('/tags', tagData);
+    if (!response.ok) {
+      throw new Error(`Failed to create tag: ${response.status}`);
+    }
+    return response.json();
+  },
+
+  // Update tag
+  updateTag: async (tagId: string, tagData: Partial<Tag>): Promise<Tag> => {
+    const response = await apiPut(`/tags/${tagId}`, tagData);
+    if (!response.ok) {
+      throw new Error(`Failed to update tag: ${response.status}`);
+    }
+    return response.json();
+  },
+
+  // Delete tag
+  deleteTag: async (tagId: string): Promise<void> => {
+    const response = await apiDelete(`/tags/${tagId}`);
+    if (!response.ok) {
+      throw new Error(`Failed to delete tag: ${response.status}`);
+    }
+  }
+};
+
+// Upload API
+export const uploadApi = {
+  // Upload file
+  uploadFile: async (file: File): Promise<{ success: boolean; url: string; message?: string }> => {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const token = getStoredToken();
+    const apiBaseUrl = getApiBaseUrl();
+    
+    const headers: HeadersInit = {};
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+    // Don't set Content-Type for FormData - let browser set it with boundary
+
+    const response = await fetch(`${apiBaseUrl}/upload/uploadfile`, {
+      method: 'POST',
+      body: formData,
+      headers,
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to upload file: ${response.status}`);
+    }
+
+    return response.json();
+  },
+
+  // Upload multiple files
+  uploadMultipleFiles: async (files: File[]): Promise<{ success: boolean; urls: string[]; message?: string }> => {
+    const uploadPromises = files.map(file => uploadApi.uploadFile(file));
+    
+    try {
+      const results = await Promise.all(uploadPromises);
+      const urls = results.map(result => result.url);
+      
+      return {
+        success: true,
+        urls,
+        message: `Successfully uploaded ${files.length} files`
+      };
+    } catch (error) {
+      throw new Error(`Failed to upload multiple files: ${error}`);
+    }
   }
 };

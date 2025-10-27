@@ -1,6 +1,7 @@
 'use client';
 
 import DashboardLayout from '@/components/Layout/DashboardLayout';
+import { useNotificationHelpers } from '@/hooks/useNotification';
 
 const projectStats = {
   total: 12,
@@ -26,6 +27,7 @@ const monthlyData = [
 ];
 
 export default function ReportsPage() {
+  const { notifySuccess, notifyInfo } = useNotificationHelpers();
   return (
     <DashboardLayout>
       <div className="space-y-6">

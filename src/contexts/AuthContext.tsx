@@ -19,7 +19,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     
     if (storedUser && storedToken) {
       try {
-        setUser(JSON.parse(storedUser));
+        const userData = JSON.parse(storedUser);
+        
+        // Handle backward compatibility: convert id to _id if needed
+        const normalizedUser = {
+          ...userData,
+          _id: userData._id || userData.id || '',
+          id: userData.id || userData._id || ''
+        };
+        setUser(normalizedUser);
         setToken(storedToken);
       } catch (error) {
         console.error('Error parsing stored user:', error);
@@ -58,10 +66,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (loginResponse.success && loginResponse.data) {
           const { user: userData, token: authToken } = loginResponse.data;
           
+          // Handle backward compatibility: convert id to _id if needed
+          const normalizedUser = {
+            ...userData,
+            _id: userData._id || userData.id || '',
+            id: userData.id || userData._id || ''
+          };
+          
+          console.log('Login successful, user data:', normalizedUser);
+          
           // Store user and token
-          setUser(userData);
+          setUser(normalizedUser);
           setToken(authToken);
-          localStorage.setItem('crm_user', JSON.stringify(userData));
+          localStorage.setItem('crm_user', JSON.stringify(normalizedUser));
           localStorage.setItem('crm_token', authToken);
           setIsLoading(false);
           return true;

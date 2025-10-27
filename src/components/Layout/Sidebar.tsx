@@ -10,6 +10,7 @@ const navigation = [
   { name: 'Dự án', href: '/dashboard/projects', icon: '📁' },
   { name: 'Bất động sản', href: '/dashboard/property-units', icon: '🏠' },
   { name: 'Người dùng', href: '/dashboard/users', icon: '👥' },
+  { name: 'Quản lý Tag', href: '/dashboard/tags', icon: '🏷️', adminOnly: true },
   { name: 'Báo cáo', href: '/dashboard/reports', icon: '📈' },
 ];
 
@@ -47,6 +48,11 @@ export default function Sidebar({ isCollapsed = false, onToggle }: SidebarProps)
       {/* Navigation */}
       <div className="flex-1 px-2 py-4 space-y-1">
         {navigation.map((item) => {
+          // Skip admin-only items if user is not admin
+          if (item.adminOnly && user?.role !== 'admin') {
+            return null;
+          }
+          
           const isActive = pathname === item.href;
           return (
             <Link

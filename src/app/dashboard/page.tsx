@@ -6,6 +6,7 @@ import DashboardLayout from '@/components/Layout/DashboardLayout';
 import { StandardListContainer, StandardLoading, StandardError } from '@/components/Common/StandardList';
 import { statisticsApi, projectsApi } from '@/services/apiService';
 import { Project } from '@/types';
+import { useNotificationHelpers } from '@/hooks/useNotification';
 
 interface DashboardStats {
   totalProjects: number;
@@ -92,7 +93,17 @@ const SimpleColumnChart = ({ data, title, dataKey, color }: {
 };
 
 export default function DashboardPage() {
-  const { user } = useAuth();
+  const { user: currentUser } = useAuth();
+  const { notifySuccess, notifyError, notifyLogin } = useNotificationHelpers();
+  const [hasShownWelcome, setHasShownWelcome] = useState(false);
+
+  // Welcome notification on first load (only once)
+  useEffect(() => {
+    if (currentUser && !hasShownWelcome) {
+      // notifyLogin();
+      setHasShownWelcome(true);
+    }
+  }, [currentUser]); // Removed notifyLogin from dependencies to prevent loop
   const [stats, setStats] = useState<StatCard[]>([]);
   const [recentProjects, setRecentProjects] = useState<Project[]>([]);
   const [chartData, setChartData] = useState<ChartData[]>([]);
@@ -243,7 +254,7 @@ export default function DashboardPage() {
   return (
     <DashboardLayout>
       <StandardListContainer
-        title={`Chào mừng trở lại, ${user?.username || 'User'}!`}
+        title={`Chào mừng trở lại, ${currentUser?.username || 'User'}!`}
         subtitle="Tổng quan về hệ thống CRM của bạn"
         totalCount={recentProjects.length}
       >

@@ -11,8 +11,30 @@ export interface User {
   __v: number;
   lastLogin: string;
   avatar?: string;
+  tags?: string[] | Tag[];
   // Keep id for backward compatibility
   id?: string;
+}
+
+export interface Tag {
+  _id: string;
+  name: string;
+  description: string;
+  color: string;
+  isActive: boolean;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+  __v: number;
+}
+
+export interface TagsResponse {
+  success: boolean;
+  data: Tag[];
+  page: number;
+  limit: number;
+  total: number;
+  pages: number;
 }
 
 export interface Project {

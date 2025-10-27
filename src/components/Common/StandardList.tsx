@@ -69,6 +69,9 @@ interface StandardFilterProps {
   onFilterChange?: (value: string) => void;
   filterOptions?: { value: string; label: string; icon?: string }[];
   filterLabel?: string;
+  onExport?: () => void;
+  isExporting?: boolean;
+  exportLabel?: string;
 }
 
 export function StandardFilter({
@@ -78,15 +81,39 @@ export function StandardFilter({
   filterValue,
   onFilterChange,
   filterOptions,
-  filterLabel = "Bộ lọc"
+  filterLabel = "Bộ lọc",
+  onExport,
+  isExporting = false,
+  exportLabel = "Xuất Excel"
 }: StandardFilterProps) {
   return (
     <div className="bg-white rounded-xl shadow-lg border border-slate-200">
       <div className="bg-gradient-to-r from-blue-50 to-slate-50 px-6 py-4 border-b border-slate-200">
-        <h2 className="text-lg font-bold text-slate-800 flex items-center">
-          <div className="w-3 h-3 bg-yellow-400 rounded-full mr-3 animate-pulse"></div>
-          Bộ lọc dữ liệu
-        </h2>
+        <div className="flex justify-between items-center">
+          <h2 className="text-lg font-bold text-slate-800 flex items-center">
+            <div className="w-3 h-3 bg-yellow-400 rounded-full mr-3 animate-pulse"></div>
+            Bộ lọc dữ liệu
+          </h2>
+          {onExport && (
+            <button
+              onClick={onExport}
+              disabled={isExporting}
+              className="px-4 py-2 bg-gradient-to-r from-green-500 to-green-600 text-white font-semibold rounded-lg hover:from-green-600 hover:to-green-700 transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none text-sm flex items-center space-x-2"
+            >
+              {isExporting ? (
+                <>
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                  <span>Đang xuất...</span>
+                </>
+              ) : (
+                <>
+                  <span>📊</span>
+                  <span>{exportLabel}</span>
+                </>
+              )}
+            </button>
+          )}
+        </div>
       </div>
       <div className="p-6">
         <div className="flex flex-col md:flex-row md:items-center space-y-4 md:space-y-0 md:space-x-6">
