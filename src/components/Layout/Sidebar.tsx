@@ -10,6 +10,7 @@ const navigation = [
   { name: 'Dự án', href: '/dashboard/projects', icon: '📁' },
   { name: 'Bất động sản', href: '/dashboard/property-units', icon: '🏠' },
   { name: 'Người dùng', href: '/dashboard/users', icon: '👥' },
+  { name: 'Khách hàng', href: '/dashboard/customer', icon: '🤵' },
   { name: 'Quản lý Tag', href: '/dashboard/tags', icon: '🏷️', adminOnly: true },
   { name: 'Báo cáo', href: '/dashboard/reports', icon: '📈' },
 ];

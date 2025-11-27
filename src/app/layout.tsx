@@ -17,6 +17,9 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "CRM GenTech - Quản lý dự án và người dùng",
   description: "Hệ thống CRM hiện đại cho quản lý dự án và người dùng hiệu quả",
+  icons:{
+    icon:'/images/Logo 4.png'
+  }
 };
 
 export default function RootLayout({
@@ -25,7 +28,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="vi">
+    <html lang="vi" suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >

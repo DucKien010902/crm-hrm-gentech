@@ -9,7 +9,9 @@ import {
   PropertyUnitsResponse, 
   AllPropertyUnitsResponse,
   Tag,
-  TagsResponse
+  TagsResponse,
+  CustomersResponse,
+  CustomerLead
 } from '@/types';
 
 // Users API
@@ -25,6 +27,29 @@ export const usersApi = {
     const response = await apiGet(`/admin/users?${params.toString()}`);
     if (!response.ok) {
       throw new Error(`Failed to fetch users: ${response.status}`);
+    }
+    return response.json();
+  },
+  getCustomers: async (
+    page = 1, 
+    limit = 10, 
+    search = '', 
+    status = 'all',
+    isPotential?: boolean
+  ): Promise<CustomersResponse> => {
+    const params = new URLSearchParams();
+    params.append('page', page.toString());
+    params.append('limit', limit.toString());
+    
+    if (search.trim()) params.append('search', search.trim());
+    if (status !== 'all') params.append('status', status);
+    if (isPotential !== undefined) params.append('isPotential', isPotential.toString());
+
+    // Giả sử đường dẫn API là /admin/leads
+    const response = await apiGet(`/admin/customers?${params.toString()}`);
+    if (!response.ok) {
+        // Xử lý lỗi hoặc throw
+        throw new Error('Failed to fetch customers');
     }
     return response.json();
   },
@@ -59,6 +84,14 @@ export const usersApi = {
     if (!response.ok) {
       throw new Error(`Failed to delete user: ${response.status}`);
     }
+  },
+  deleteCustomer: async (_id: string) => {
+    return await apiDelete(`/admin/customers/${_id}`);
+  },
+
+  // Cập nhật trạng thái / Tiềm năng
+  updateCustomer: async (_id: string, data: Partial<CustomerLead>) => {
+    return await apiPut(`/admin/customers/${_id}`, data);
   }
 };
 

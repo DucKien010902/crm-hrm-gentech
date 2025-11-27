@@ -15,7 +15,26 @@ export interface User {
   // Keep id for backward compatibility
   id?: string;
 }
-
+export interface CustomerLead {
+  _id: string; // hoặc _id tùy vào mongoDB
+  name: string;
+  phone: string;
+  email: string;
+  message: string;
+  status: 'new' | 'consulted' | 'closed' | 'cancelled';
+  isPotential: boolean;
+  createdAt: string;
+}
+export interface CustomersResponse {
+  success: boolean;
+  data: CustomerLead[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
 export interface Tag {
   _id: string;
   name: string;

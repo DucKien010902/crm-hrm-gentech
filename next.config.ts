@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
+   reactStrictMode: true,
+  experimental: {
+    reactCompiler: false,
+  }
 };
 
 export default nextConfig;
