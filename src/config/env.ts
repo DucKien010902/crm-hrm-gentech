@@ -1,13 +1,13 @@
 // Environment configuration
 export const config = {
-  apiBaseUrl: process.env.API_BASE_URL || 'http://localhost:2025/api',
+  apiBaseUrl: process.env.API_BASE_URL || 'https://apinsl.nsland.vn/api',
   nodeEnv: process.env.NODE_ENV || 'development',
 };
 
 // Get API base URL from environment variables
 export const getApiBaseUrl = () => {
   // Next.js makes env variables available through next.config.ts
-  return process.env.API_BASE_URL || 'http://localhost:2025/api';
+  return process.env.API_BASE_URL || 'https://apinsl.nsland.vn/api';
 };
 
 // Debug function to check environment variables

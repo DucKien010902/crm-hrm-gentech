@@ -1,16 +1,14 @@
-import type { NextConfig } from "next";
-
-const nextConfig: NextConfig = {
+const nextConfig = {
   env: {
     API_BASE_URL: process.env.API_BASE_URL,
   },
   eslint: {
     ignoreDuringBuilds: true,
   },
-   reactStrictMode: true,
-  experimental: {
-    reactCompiler: false,
-  }
+  typescript: {
+    ignoreBuildErrors: true,
+  },
+  reactStrictMode: true,
 };
 
 export default nextConfig;

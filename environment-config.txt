@@ -2,7 +2,7 @@
 NODE_ENV=local
 
 # Copy this content to .env.local file
-API_BASE_URL=http://localhost:2025/api
+API_BASE_URL=https://api.nsland.com.vn/api
 
 # Note: Next.js automatically loads .env files in this order:
 # 1. .env.local (always loaded, should be gitignored)
